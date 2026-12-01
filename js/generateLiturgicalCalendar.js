@@ -609,7 +609,17 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     // Easter + 0..6 full weeks -> Pentecost is after 7 weeks (49 days)
     const dt = addDaysYMD(easter, (w - 1) * 7);
     const name = w === 1 ? `CN Phục Sinh` : `CN ${Roman(w)} Mùa Phục Sinh`;
-    pushItem(name, w, dt, "", prorityFeasts.sunday);
+    if (w === 4) {
+      pushItem(
+        "Chúa Nhật\nChúa Chiên Lành",
+        null,
+        dt,
+        "Thánh Gioan Lansan",
+        prorityFeasts.sunday
+      );
+    } else {
+        pushItem(name, w, dt, "", prorityFeasts.sunday);
+    }
   }
 
   pushItem(
@@ -860,9 +870,16 @@ function buildLiturgicalYearForEasterYear(easterYear) {
   pushItem(
     "Truyền Tin",
     null,
-    { day: 25, month: 3 },
+    { day: 5, month: 4 },
     "Truyền Tin",
     prorityFeasts.solemnity
+  );
+  pushItem(
+    "Thánh Gioan Lansan",
+    null,
+    { day: 7, month: 4 },
+    "Truyền Tin",
+    prorityFeasts.memorial
   );
   pushItem(
     "Thánh Máccô\nTác giả sách Tin Mừng",
@@ -891,6 +908,13 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     { day: 2, month: 5 },
     "Thánh Athanasiô, gm, tsht",
     prorityFeasts.memorial
+  );
+  pushItem(
+    "Thánh Philipphê và thánh Giacôbê Tông Đồ",
+    null,
+    { day: 3, month: 5 },
+    "Thánh Philipphê và thánh Giacôbê Tông Đồ",
+    prorityFeasts.feast
   );
   pushItem(
     "Đức Mẹ Fatima",
@@ -1268,6 +1292,13 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     null,
     { day: 2, month: 10 },
     "Các Thiên Thần hộ thủ",
+    prorityFeasts.memorial
+  );
+  pushItem(
+    "Thánh Phanxicô Assisi",
+    null,
+    { day: 4, month: 10 },
+    "Thánh Phanxicô Assisi",
     prorityFeasts.memorial
   );
   pushItem(
