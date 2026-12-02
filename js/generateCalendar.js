@@ -1,30 +1,14 @@
-function generateCalendars() {
+function generateCalendars(year) {
   const container = document.getElementById("all-calendars");
-  container.innerHTML = "";
-
-  // const year = parseInt(document.getElementById("yearInput").value);
-  const year = yearOfCalendar;
-  const font = document.getElementById("fontSelect").value;
-  const fontSize = document.getElementById("fontSizeInput").value + "px";
 
   const built = buildLiturgicalYearForEasterYear(year);
-  const nextYearofCal11 = buildLiturgicalYearForEasterYear(year + 1);
-  built.items.push(...nextYearofCal11.items);
-  console.log(built.items);
-  const liturgicalCalendar = built.items;
-  // console.log(liturgicalCalendar);
-
-  function checkLiturgical(day, dom) {
-    const item = liturgicalCalendar.find((i) => i.y === day.y && i.m === day.m);
-    // console.log(item);
-    return item;
-  }
+  const nextLiturgicalYear = buildLiturgicalYearForEasterYear(year + 1);
+  const liturgicalCalendar = [...built.items, ...nextLiturgicalYear.items];
 
   function findByDay(day) {
     const result = liturgicalCalendar.find(
-      (item) => item.y == day.y && item.m == day.m && item.d == day.d
+      (item) => item.y === day.y && item.m === day.m && item.d === day.d
     );
-    // console.log(result, day);
 
     if (result) {
       return {
@@ -36,16 +20,12 @@ function generateCalendars() {
     return null;
   }
 
-  const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  if ((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0) {
-    daysInMonth[1] = 29;
-  }
   let indexVir = 0;
+  const calendars = document.createDocumentFragment();
+
   for (let month = 0; month < 12; month++) {
     const cal = document.createElement("div");
     cal.className = "calendar";
-    // cal.style.fontFamily = font;
-    // cal.style.fontSize = fontSize;
 
     const header = document.createElement("div");
     header.className = "calendar-header";
@@ -105,7 +85,7 @@ function generateCalendars() {
     const tbody = document.createElement("tbody");
 
     let firstDay = new Date(year, month, 1).getDay() + 1;
-    // if (firstDay === 0) firstDay = 7; // CN = 7
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
     let day = 1;
     let row = document.createElement("tr");
 
@@ -120,13 +100,13 @@ function generateCalendars() {
       currentCol += emptyStart;
     }
 
-    while (day <= daysInMonth[month]) {
+    while (day <= daysInMonth) {
       if (currentCol === 7) {
         tbody.appendChild(row);
         row = document.createElement("tr");
         currentCol = 0; // Reset cột
       }
-      let lunar = convertSolar2Lunar(day, month + 1, year, 7); // timezone GMT+7 cho VN
+      const lunar = convertSolar2Lunar(day, month + 1, year, 7);
 
       const cell = document.createElement("td");
       // Ngày dương (số to giữa)
@@ -137,8 +117,8 @@ function generateCalendars() {
       // Ngày âm (số nhỏ góc trên phải)
       const lunarDiv = document.createElement("div");
       lunarDiv.classList.add("lunar-day");
-      if (lunar[0] == 1) {
-        if (lunar[3] == 1) {
+      if (lunar[0] === 1) {
+        if (lunar[3] === 1) {
           lunarDiv.textContent = lunar[0] + "/" + lunar[1] + " Nhuận"; // Tháng âm
         } else {
           lunarDiv.textContent = lunar[0] + "/" + lunar[1]; // Tháng âm
@@ -237,7 +217,7 @@ function generateCalendars() {
         sundayOrFeast.append(document.createElement('br'));
         sundayOrFeast.classList.add('sundayOrFeast');
       }
-      // Đặc biệt: ba ngày Tết Nguyên Đán (mồng 1–3 tháng Giêng âm)
+      // Đánh dấu ngày đầu năm âm lịch.
       if (lunar[1] === 1 && lunar[0] === 1) {
         sundayOrFeast.classList.add("sundayOrFeast");
         sundayOrFeast.textContent = `Tết Nguyên Đán`;
@@ -324,57 +304,34 @@ function generateCalendars() {
       }
     }
 
-    // nếu bằng nhau thì không thêm gì cả
-    // else if (emptyStart === emptyEnd && emptyStart > 0) {
-    //   let startCell = row.querySelector(".empty-cell.start");
-    //   let endCell = row.querySelector(".empty-cell.end");
-    //   if (startCell) startCell.innerHTML = "Ghi chú đầu";
-    //   if (endCell) endCell.innerHTML = "Ghi chú cuối";
-    // }
-    // console.log(emptyStart + " - " + emptyEnd + " in month " + (month + 1));
     tbody.appendChild(row);
 
     table.appendChild(tbody);
     cal.appendChild(table);
-    container.appendChild(cal);
+    calendars.appendChild(cal);
   }
+
+  container.replaceChildren(calendars);
 }
 
-// Update số px khi kéo slider
-document.getElementById("fontSizeInput").addEventListener("input", (e) => {
-  document.getElementById("fontSizeValue").textContent = e.target.value + "px";
+const yearInput = document.getElementById("yearInput");
+const yearForm = document.getElementById("yearForm");
+const yearError = document.getElementById("yearError");
+
+yearForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const year = Number(yearInput.value);
+
+  if (!Number.isInteger(year) || year < 1583 || year > 4098) {
+    yearError.textContent = "Vui lòng nhập năm từ 1583 đến 4098.";
+    yearInput.focus();
+    return;
+  }
+
+  yearError.textContent = "";
+  generateCalendars(year);
 });
 
-async function downloadPDF() {
-  openModal(); // Hiển thị modal thông báo
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF({
-    orientation: "landscape",
-    unit: "mm",
-    format: "a4",
-  });
-
-  const calendars = document.querySelectorAll(".calendar");
-
-  for (let i = 0; i < calendars.length; i++) {
-    const canvas = await html2canvas(calendars[i], {
-      scale: 3.125,
-      useCORS: true, // Cho phép tải ảnh từ nguồn khác
-      allowTaint: true, // Cho phép vẽ ảnh từ nguồn khác
-
-      backgroundColor: "#ffffff", // Không có nền
-    });
-    const imgData = canvas.toDataURL("image/png");
-
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const imgWidth = pageWidth;
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-    if (i > 0) pdf.addPage();
-    pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
-  }
-  closeModal(); // Ẩn modal sau khi hoàn thành
-  pdf.save("lich-12-thang.pdf");
-}
-const { jsPDF } = window.jspdf;
+const initialYear = Math.min(4098, Math.max(1583, new Date().getFullYear()));
+yearInput.value = String(initialYear);
+generateCalendars(initialYear);

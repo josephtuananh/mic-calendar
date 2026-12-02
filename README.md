@@ -9,7 +9,6 @@ A browser-based annual calendar for the MIC (Marian Fathers of the Immaculate Co
 - Special liturgical-day colors
 - Marian virtues in unused calendar cells
 - Lunar New Year information
-- Optional PDF export
 
 The project is written with plain HTML, CSS, and JavaScript, so it does not require Node.js or a build system.
 
@@ -29,24 +28,19 @@ The project is written with plain HTML, CSS, and JavaScript, so it does not requ
   - Ordinary Time
   - Movable solemnities, feasts, and memorials
 - Displays solemnities, feasts, memorials, Sundays, and special observances with distinct colors
-- Uses an A4 landscape layout suitable for printing
-- Can export the generated calendar to PDF with browser print or JavaScript PDF libraries
+- Displays each month in an A4 landscape-style layout
+- Lets the user choose the calendar year
 
 ## Preview
 
-Open `index.html` in a browser, or use a local development server. The calendar is rendered automatically when the page loads.
+Open `index.html` in a browser, choose a year, and select **Tạo lịch**. The current year is shown by default.
 
 The main application is located at [index.html](./index.html).
 
 ## Requirements
 
 - A modern desktop browser, such as Chrome, Edge, or Firefox
-- Internet access for:
-  - jsPDF
-  - html2canvas
-  - Google Fonts
-  - The MIC logo loaded from Wikimedia Commons
-- A PDF printer or PDF export option in the browser, if saving through `Ctrl+P`
+- Internet access for the MIC logo loaded from Wikimedia Commons
 
 No npm packages or server-side dependencies are required.
 
@@ -56,7 +50,7 @@ No npm packages or server-side dependencies are required.
 
 1. Download or clone the repository.
 2. Open `index.html` in a browser.
-3. Wait for the monthly calendars to be generated.
+3. Enter a year and select **Tạo lịch**.
 
 Opening the file directly may restrict some browser features or external resources. A local server is recommended.
 
@@ -88,58 +82,11 @@ npx serve . -l 5501
 
 Then open `http://localhost:5501/`.
 
-## Change the Calendar Year
+## Choose the Calendar Year
 
-The output year is configured in [js/const.js](./js/const.js):
+Enter a Gregorian year from **1583 through 4098** and select **Tạo lịch**. The upper limit is 4098 because the calendar also uses the following year's liturgical data, and the Easter calculation supports years through 4099.
 
-```javascript
-const yearOfCalendar = 2027;
-```
-
-To generate a calendar for another year:
-
-1. Open `js/const.js`.
-2. Change `yearOfCalendar`.
-3. Save the file.
-4. Refresh the browser.
-
-The value must be a valid Gregorian year. The liturgical calculations support Easter years from 1583 through 4099.
-
-The year input in `index.html` is currently a control element, but `generateCalendars()` obtains the year from `yearOfCalendar` in `const.js`. Editing the number field alone does not change the rendered year.
-
-## Printing the Calendar
-
-The page is styled for A4 landscape printing.
-
-1. Open the generated calendar.
-2. Press `Ctrl+P`.
-3. Choose **Save as PDF**, or select a physical printer.
-4. Set paper size to **A4**.
-5. Set orientation to **Landscape**.
-6. Set margins to `0` or **Minimum**.
-7. Enable background graphics if your browser provides that option.
-8. Print or save.
-
-There is a blank cover page inserted during the browser print shortcut. The implementation first adds a `.fake-calendar` element and then restores the original calendar content after the print operation.
-
-In browser print settings, scale should normally be `100%`, `Default`, or `Fit to page`, depending on your browser.
-
-## PDF Export with JavaScript
-
-The project contains PDF export functions:
-
-- `downloadPDF()` in [js/generateCalendar.js](./js/generateCalendar.js)
-- `exportPDF()` in [js/exportCal.js](./js/exportCal.js)
-
-`downloadPDF()` captures each `.calendar` element with html2canvas and adds each result as a page in jsPDF.
-
-The PDF export buttons in `index.html` are currently commented out. To enable `downloadPDF()` after editing or adding a visible button:
-
-```html
-<button onclick="downloadPDF()">Download PDF</button>
-```
-
-An internet connection is required for external jsPDF and html2canvas scripts unless they are downloaded locally.
+The current year is selected automatically when the page opens.
 
 ## Project Structure
 
@@ -147,11 +94,9 @@ An internet connection is required for external jsPDF and html2canvas scripts un
 .
 ├── index.html                         # Main application page
 ├── README.md
-├── base64fonts/                       # Embedded base64 font data
 ├── css/
 │   ├── font.css                       # Custom font declarations
-│   ├── index.css                      # Calendar layout and print styles
-│   └── modal.css                      # Processing modal styles
+│   └── index.css                      # Calendar and year-form styles
 ├── font/
 │   └── font-title/                    # TTF files for titles and numbers
 ├── html/
@@ -161,25 +106,23 @@ An internet connection is required for external jsPDF and html2canvas scripts un
 │   ├── logo.png
 │   └── Artboard 7.png
 └── js/
-    ├── const.js                       # Year, weekday, priority, and virtue data
-    ├── exportCal.js                   # Alternate PDF export functions
+    ├── const.js                       # Weekday, priority, and virtue data
     ├── functions.js                   # Month-name conversion helpers
     ├── generateCalendar.js            # Main twelve-month calendar renderer
     ├── generateLiturgicalCalendar.js  # Easter and liturgical-calendar calculations
     ├── lunar.js                       # Vietnamese lunar calendar calculations
-    ├── modal.js                       # Modal open and close helpers
     └── renderLiturgicalCalendar.js    # Rendering for the liturgical calculator
 ```
 
 ## How the Calendar Is Generated
 
-1. `index.html` loads CSS, external PDF libraries, fonts, and JavaScript files.
-2. The inline `generateCalendars()` call starts the renderer.
+1. `index.html` loads the styles and calendar calculation scripts.
+2. The year form calls `generateCalendars(year)` when submitted.
 3. [js/generateLiturgicalCalendar.js](./js/generateLiturgicalCalendar.js) calculates Easter and movable feasts.
 4. [js/generateCalendar.js](./js/generateCalendar.js) creates twelve `.calendar` elements.
 5. [js/lunar.js](./js/lunar.js) converts each Gregorian date to the Vietnamese lunar date.
 6. Liturgical data is matched to each day.
-7. [css/index.css](./css/index.css) applies layout, print, weekend, feast, and solemnity styles.
+7. [css/index.css](./css/index.css) applies the calendar, weekend, feast, and solemnity styles.
 
 ## Lunar Calendar
 
@@ -209,7 +152,7 @@ Its main entry function is:
 buildLiturgicalYearForEasterYear(year);
 ```
 
-To extend or modify feast data, start with the item construction in `buildLiturgicalYearForEasterYear()` and the movable feast calculation in `computeMovableFeasts()`.
+To extend or modify feast data, start with the item construction in `buildLiturgicalYearForEasterYear()`.
 
 Liturgical priority values are declared in [js/const.js](./js/const.js):
 
@@ -236,11 +179,6 @@ The primary custom fonts are loaded from [css/font.css](./css/font.css):
 
 The font files are stored in `font/font-title/`.
 
-The page also loads the following Google Fonts:
-
-- `WDXL Lubrifont TC`
-- `Crimson Text`
-
 To replace a font, update both the `@font-face` declaration and the matching CSS selector.
 
 ### Colors and Cell Styles
@@ -266,9 +204,9 @@ For example, to change the Sunday/feast text color:
 }
 ```
 
-### Page Size
+### Calendar Proportions
 
-The printed calendar uses the A4 landscape aspect ratio from [css/index.css](./css/index.css).
+Each monthly calendar uses an A4 landscape aspect ratio in [css/index.css](./css/index.css).
 
 ```css
 .calendar {
@@ -278,8 +216,6 @@ The printed calendar uses the A4 landscape aspect ratio from [css/index.css](./c
   aspect-ratio: 297 / 210;
 }
 ```
-
-When changing page dimensions, also update the PDF orientation and print settings.
 
 ### Logo
 
@@ -296,16 +232,15 @@ To use the local project logo, replace that URL with:
 logo.src = "./image/logo.png";
 ```
 
-Using a local or bundled logo avoids network dependency and can improve PDF export reliability.
+The image is loaded from Wikimedia Commons, so it requires an internet connection.
 
 ## Development Notes
 
 - Use a local HTTP server rather than repeatedly opening `file://`.
 - Keep JavaScript load order intact. Liturgical and lunar functions must be loaded before `generateCalendars()`.
 - Use browser developer tools (`F12`) to inspect JavaScript errors.
-- Test one target year, then print or export it before changing layout-wide styles.
-- PDFs created from HTML and CSS can vary slightly between browsers.
-- External fonts and images can cause CORS or loading delays.
+- Test both leap and non-leap years after changing calendar logic.
+- The logo is loaded externally and may not appear without internet access.
 
 ## Troubleshooting
 
@@ -318,32 +253,13 @@ Using a local or bundled logo avoids network dependency and can improve PDF expo
 
 ### The Wrong Year Is Displayed
 
-Update `yearOfCalendar` in [js/const.js](./js/const.js), then refresh the page.
+Enter a year from 1583 through 4098 and select **Tạo lịch**.
 
 ### Lunar Dates Are Missing or Incorrect
 
 - Confirm that the timezone argument is `7` in `convertSolar2Lunar()`.
 - Verify the Gregorian day, month, and year passed to the lunar function.
 - Do not change lunar conversion output without checking lunar month and leap-month behavior.
-
-### PDF Export Is Unavailable
-
-The UI buttons may be commented out in `index.html`. Either enable `downloadPDF()` or use `Ctrl+P` and save as PDF.
-
-If calling `downloadPDF()` from the console or a button produces a network error:
-
-- Check internet access.
-- Confirm that jsPDF and html2canvas are loaded.
-- Serve the page locally.
-- Verify that external logo images allow cross-origin canvas rendering.
-
-### Printed Output Is Too Small or Too Large
-
-- Set print orientation to landscape.
-- Set paper size to A4.
-- Set scaling to `100%` or `Fit`.
-- Remove extra browser print headers and footers.
-- Set print margins to minimum or zero.
 
 ### Font Does Not Display Correctly
 

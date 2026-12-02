@@ -2,10 +2,6 @@ function toUTC(y, m, d) {
   return new Date(y, m - 1, d);
 }
 
-function formatDMY(d) {
-  return `${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
-}
-
 function dateToYMD(date = new Date()) {
   return {
     year: date.getFullYear(),
@@ -24,24 +20,8 @@ function addDaysDate(dateObj, n) {
   return d;
 }
 
-function minusDaysDate(dateObj, n) {
-  let d = new Date(dateObj);
-
-  return d;
-}
-// n is number of days to add
 function addDaysYMD(ymd, n) {
   const dt = addDaysDate(ymdToDate(ymd), n);
-  return {
-    year: dt.getFullYear(),
-    month: dt.getMonth() + 1,
-    day: dt.getDate(),
-  };
-}
-
-function minusDaysYMD(ymd, n) {
-  let dt = ymd;
-  dt.setDate(dt.getDate() - n);
   return {
     year: dt.getFullYear(),
     month: dt.getMonth() + 1,
@@ -92,103 +72,11 @@ function easterGregorian(year) {
 }
 
 function firstSundayOfAdvent(prevYear) {
-  // Simpler: test dates Nov27..Dec3
-  for (let d = 27; d <= 31; d++) {
-    const dt = toUTC(prevYear, 11, d); // month 11 = November
-    if (dt.getDay() === 0)
-      return {
-        year: prevYear,
-        month: 11,
-        day: d,
-      };
+  let date = toUTC(prevYear, 11, 27);
+  while (date.getDay() !== 0) {
+    date = addDaysDate(date, 1);
   }
-  for (let d = 1; d <= 3; d++) {
-    const dt = toUTC(prevYear, 12, d); // December
-    if (dt.getDay() === 0)
-      return {
-        year: prevYear,
-        month: 12,
-        day: d,
-      };
-  }
-  // fallback: find Sunday on or after Nov27
-  let test = toUTC(prevYear, 11, 27);
-  while (test.getMonth() === 11 && test.getDate() <= 31) {
-    if (test.getDay() === 0)
-      return {
-        year: test.getFullYear(),
-        month: test.getMonth() + 1,
-        day: test.getDate(),
-      };
-    test = addDaysDate(test, 1);
-  }
-  // final fallback: return Nov27
-  return {
-    year: prevYear,
-    month: 11,
-    day: 27,
-  };
-}
-
-// Given Easter YMD, compute standard movable feasts (as YMD objects)
-function computeMovableFeasts(easter) {
-  // Offsets in days relative to Easter
-  const offsets = [
-    {
-      name: "Lễ Tro",
-      offset: -46,
-    },
-    {
-      name: "CN Lễ Lá (CN Tuần Thánh)",
-      offset: -7,
-    },
-    {
-      name: "Thứ Năm Tuần Thánh",
-      offset: -3,
-    },
-    {
-      name: "Thứ Sáu Tuần Thánh",
-      offset: -2,
-    },
-    {
-      name: "Thứ Bảy Tuần Thánh",
-      offset: -1,
-    },
-    {
-      name: "Lễ Phục Sinh",
-      offset: 0,
-    },
-    // Lễ Thăng Thiên: per VN -> move to nearest Sunday after 39 -> +42
-    {
-      name: "Lễ Thăng Thiên (Chuyển về CN)",
-      offset: 42,
-    },
-    {
-      name: "Chúa Thánh Thần Hiện Xuống",
-      offset: 49,
-    },
-    {
-      name: "Chúa Ba Ngôi",
-      offset: 56,
-    },
-    {
-      name: "Lễ Mình Máu Thánh Chúa",
-      offset: 60,
-    },
-    {
-      name: "Thánh Tâm Chúa Giêsu",
-      offset: 68,
-    },
-  ];
-  return offsets.map((o) => {
-    const d = addDaysYMD(easter, o.offset);
-    return {
-      name: o.name,
-      y: d.year,
-      m: d.month,
-      d: d.day,
-    };
-  });
+  return dateToYMD(date);
 }
 
 function holyFamilySunday(year) {
@@ -279,42 +167,27 @@ function buildLiturgicalYearForEasterYear(easterYear) {
   // We'll produce list from adventStart (inclusive) up to day before next adventStart (i.e., next year's first advent)
   const nextAdventStart = firstSundayOfAdvent(easterYear);
 
-  console.log(nextAdventStart);
   // Easter (civil)
   const easter = easterGregorian(easterYear); // {year,month,day}
-  const easterDate = toUTC(easter.year, easter.month, easter.day);
 
   // Fixed feasts in Christmas season
-  const christmas = {
-    year: prevYear + 1,
-    month: 12,
-    day: 25,
-  }; // Dec 25 of prevYear+1? Wait: careful
-  // Actually christmas belongs to calendar year prevYear+1? Example: if easterYear=2026, prevYear=2025, adventStart in 2025 Nov.., Christmas is Dec 25, 2025
   const christmasYMD = {
     year: prevYear,
     month: 12,
     day: 25,
   };
-  // Correction: adventStart uses prevYear. If prevYear = easterYear-1, Advent in prevYear (Nov/Dec prevYear). Christmas is Dec 25 of prevYear.
-  // So keep christmasYMD as {prevYear,12,25}
   const christmasDate = toUTC(
     christmasYMD.year,
     christmasYMD.month,
     christmasYMD.day
   );
 
-  // Epiphany and Baptism: epiphany in calendar year = next calendar year after adventStart (i.e., prevYear+1) ??? Need clarity:
-  // The liturgical year starting in Advent prevYear has Christmas on prevYear Dec 25, and Epiphany on following January (prevYear+1)
-  const holyFamily = holyFamilySunday(christmasDate.getFullYear()); // Dec 26 of prevYear+1 (i.e., next calendar year)
+  const holyFamily = holyFamilySunday(christmasDate.getFullYear());
   const epiphany = epiphanySunday(prevYear + 1);
   const baptism = baptismOfTheLord(epiphany);
 
   // Ash Wednesday = Easter - 46
   const ash = addDaysYMD(easter, -46);
-
-  // First Sunday of Lent = next Sunday on or after Ash Wednesday (often immediate Sunday after Ash Wed)
-  const firstSunOfLent = nextSundayOnOrAfter(ash);
 
   // Palm Sunday = Easter -7
   const palm = addDaysYMD(easter, -7);
@@ -347,7 +220,13 @@ function buildLiturgicalYearForEasterYear(easterYear) {
   const items = [];
 
   // Helper to push an item
-  function pushItem(sundayName, weekNumber, ymd, label, prority = 0) {
+  function pushItem(
+    sundayName,
+    weekNumber,
+    ymd,
+    label,
+    prority = prorityFeasts.sunday
+  ) {
     const { day, month, year = easterYear } = ymd;
     let dayFeast = items.find((i) => i.m === month && i.d === day);
 
@@ -391,7 +270,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
       case prorityFeasts.feastOverride: {
         // Lễ kính override -> giữ CN + thêm tên lễ
         Object.assign(dayFeast, {
-          sundayName: `${dayFeast.sundayName}<div class="feast">${label}</div>`,
+          sundayName: `${dayFeast.sundayName}\n${label}`,
           label,
           prority,
         });
@@ -412,7 +291,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
         // Lễ nhớ ghi đè -> chỉ khi không phải CN hoặc lễ cao hơn
         if (existingPriority >= prorityFeasts.sunday) return;
         // Ghi đè nếu ngày hiện tại là lễ nhớ thường hoặc chưa có gì
-        if (existingPriority <= prorityFeasts.memorialOverride) return;
+        if (existingPriority >= prorityFeasts.memorialOverride) return;
         Object.assign(dayFeast, {
           sundayName,
           label,
@@ -594,7 +473,6 @@ function buildLiturgicalYearForEasterYear(easterYear) {
   // 5) PHỤC SINH & MÙA PHỤC SINH
   pushItem("Lễ Phục Sinh", 1, easter, "", prorityFeasts.sunday);
   // After Easter, list Sundays of Easter season until Pentecost (7 weeks including Easter)
-  let curEasterSun = easter; // Easter Sunday is week 1
   for (let i = 1; i <= 6; i++) {
     const dt = addDaysYMD(easter, i);
     pushItem(
@@ -642,7 +520,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     christTheKingDate.day
   );
   while (true) {
-    if (christDate.getTime().toString() <= curDate.getTime()) break;
+    if (christDate.getTime() <= curDate.getTime()) break;
     const name = `CN ${Roman(weekCountOrdinary)} Mùa TN`;
 
     pushItem(
@@ -652,9 +530,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
       name,
       prorityFeasts.sunday
     );
-    let timeLine = minusDaysYMD(christDate, 7);
-
-    christDate = toUTC(timeLine.year, timeLine.month, timeLine.day);
+    christDate = addDaysDate(christDate, -7);
 
     weekCountOrdinary--;
     if (weekCountOrdinary == 8) break;
@@ -718,14 +594,6 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     "Lễ Chúa Kitô Vua Vũ Trụ",
     prorityFeasts.solemnityOverride
   );
-  pushItem(
-    "Kỷ niệm cung hiến Thánh Đường Laterano",
-    null,
-    { day: 9, month: 11, year: easterYear },
-    "Kỷ niệm cung hiến Thánh Đường Laterano",
-    prorityFeasts.feast
-  );
-
   // thêm lễ nhớ
   pushItem(
     "Mẹ Thiên Chúa",
