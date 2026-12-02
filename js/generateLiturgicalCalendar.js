@@ -164,7 +164,7 @@ function computeMovableFeasts(easter) {
       offset: 42,
     },
     {
-      name: "Chúa Thánh Thần Hiện Xuống (Lễ Hiện Xuống)",
+      name: "Chúa Thánh Thần Hiện Xuống",
       offset: 49,
     },
     {
@@ -878,7 +878,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     "Thánh Gioan Lansan",
     null,
     { day: 7, month: 4 },
-    "Truyền Tin",
+    "Thánh Gioan Lansan",
     prorityFeasts.memorial
   );
   pushItem(

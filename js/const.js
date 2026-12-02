@@ -30,14 +30,14 @@ const prorityFeasts = {
 const virtues = {
   0: "ĐỨC MẸ RẤT MỰC THANH KHIẾT",
   1: "ĐỨC MẸ RẤT MỰC KHÔN NGOAN",
-  2: "ĐỨC MẸ RẤT KHIÊM NHƯỜNG",
-  3: "ĐỨC MẸ RẤT TRUNG TÍN",
-  4: "ĐỨC MẸ RẤT CẬY TIN",
-  5: "ĐỨC MẸ RẤT VÂNG PHỤC",
-  6: "ĐỨC MẸ RẤT KHÓ NGHÈO",
-  7: "ĐỨC MẸ RẤT KIÊN NHẪN",
-  8: "ĐỨC MẸ RẤT XÓT THƯƠNG",
-  9: "ĐỨC MẸ RẤT SẦU KHỔ",
+  2: "ĐỨC MẸ RẤT MỰC KHIÊM NHƯỜNG",
+  3: "ĐỨC MẸ RẤT MỰC TRUNG TÍN",
+  4: "ĐỨC MẸ RẤT MỰC CẬY TIN",
+  5: "ĐỨC MẸ RẤT MỰC VÂNG PHỤC",
+  6: "ĐỨC MẸ RẤT MỰC KHÓ NGHÈO",
+  7: "ĐỨC MẸ RẤT MỰC KIÊN NHẪN",
+  8: "ĐỨC MẸ RẤT MỰC XÓT THƯƠNG",
+  9: "ĐỨC MẸ RẤT MỰC SẦU KHỔ",
   // 10: "LẠY CHÚA, XIN CHO CÁC LINH HỒN ĐƯỢC NGHỈ YÊN MUÔN ĐỜI", // VÀ CHO ÁNH SÁNG NGÀN THU CHIẾU SOI TRÊN CÁC LINH HỒN ẤY!
   // 11: "LẠY ĐẤNG VÔ NHIỄM NGUYÊN TỘI", //XIN MANG ƠN CỨU ĐỘ VÀ SỰ CHỞ CHE CHO CHÚNG CON!
 };

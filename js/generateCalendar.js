@@ -273,7 +273,7 @@ function generateCalendars() {
     // xác định nội dung cố định cho tháng 11/12
     let fixedText = "";
     if (month === 10) fixedText = `<div class="virtuesRev">LẠY CHÚA, XIN CHO CÁC LINH HỒN ĐƯỢC NGHỈ YÊN MUÔN ĐỜI</div><div class="virtuesRes">VÀ CHO ÁNH SÁNG NGÀN THU CHIẾU SOI TRÊN CÁC LINH HỒN ẤY!</div>`; // tháng 11
-    else if (month === 11) fixedText = `<div class="virtuesRev">ĐỨC MẸ RẤT KHIÊM NHƯỜNG</div><div class="virtuesRes virtuesRes-12">CẦU CHO CHÚNG CON</div>`; // tháng 12
+    else if (month === 11) fixedText = `<div class="virtuesRev">LẠY ĐẤNG VÔ NHIỄM NGUYÊN TỘI</div><div class="virtuesRes virtuesRes-12">XIN MANG ƠN CỨU ĐỘ VÀ SỰ CHỞ CHE CHO CHÚNG CON</div>`; // tháng 12
 
     // **Số lượng nhân đức trong mảng virtues**
     const virtuesLen = Object.keys(virtues).length;
