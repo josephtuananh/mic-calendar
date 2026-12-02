@@ -1435,10 +1435,10 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     prorityFeasts.memorial
   );
   pushItem(
-    "Đức Mẹ Vô Nhiễm Nguyên Tội",
+    "Đức Mẹ Vô Nhiễm\nNguyên Tội",
     null,
     { day: 8, month: 12, year: prevYear },
-    "Đức Mẹ Vô Nhiễm Nguyên Tội",
+    "Đức Mẹ Vô Nhiễm\nNguyên Tội",
     prorityFeasts.solemnity
   );
   pushItem(
