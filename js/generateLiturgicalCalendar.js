@@ -994,10 +994,10 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     prorityFeasts.memorial
   );
   pushItem(
-    "Sinh Nhật Thánh Gioan Tẩy Giả",
+    "Sinh Nhật Thánh Gioan\nTẩy Giả",
     null,
     { day: 24, month: 6 },
-    "Sinh Nhật Thánh Gioan Tẩy Giả",
+    "Sinh Nhật Thánh Gioan\nTẩy Giả",
     prorityFeasts.solemnity
   );
   pushItem(
