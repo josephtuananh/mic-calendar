@@ -216,6 +216,52 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     day: dayBeforeNextAdventDate.getDate(),
   });
 
+  function observedSolemnityDate(ymd, transferToPreviousSaturday = false) {
+    const date = toUTC(ymd.year, ymd.month, ymd.day);
+    const palmDate = toUTC(palm.year, palm.month, palm.day);
+    const easterOctaveEnd = addDaysDate(
+      toUTC(easter.year, easter.month, easter.day),
+      7
+    );
+
+    if (date >= palmDate && date <= easterOctaveEnd) {
+      return addDaysYMD(easter, 8);
+    }
+
+    const adventDate = toUTC(
+      adventStart.year,
+      adventStart.month,
+      adventStart.day
+    );
+    const christmasDate = toUTC(prevYear, 12, 25);
+    const firstLentSundayYMD = nextSundayOnOrAfter(ash);
+    const firstLentSunday = toUTC(
+      firstLentSundayYMD.year,
+      firstLentSundayYMD.month,
+      firstLentSundayYMD.day
+    );
+    const palmSunday = toUTC(palm.year, palm.month, palm.day);
+    const pentecostDate = toUTC(pentecost.year, pentecost.month, pentecost.day);
+    const isSunday = date.getDay() === 0;
+    const isAdventSunday =
+      isSunday && date >= adventDate && date < christmasDate;
+    const isLentSunday =
+      isSunday && date >= firstLentSunday && date < palmSunday;
+    const isEasterSunday =
+      isSunday &&
+      date >= toUTC(easter.year, easter.month, easter.day) &&
+      date <= pentecostDate;
+
+    if (transferToPreviousSaturday && isAdventSunday) {
+      return addDaysYMD(ymd, -1);
+    }
+    if (isAdventSunday || isLentSunday || isEasterSunday) {
+      return addDaysYMD(ymd, 1);
+    }
+
+    return ymd;
+  }
+
   // Build series of Sundays
   const items = [];
 
@@ -228,7 +274,9 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     prority = prorityFeasts.sunday
   ) {
     const { day, month, year = easterYear } = ymd;
-    let dayFeast = items.find((i) => i.m === month && i.d === day);
+    let dayFeast = items.find(
+      (i) => i.y === year && i.m === month && i.d === day
+    );
 
     // Nếu ngày chưa có gì, thêm mới
     if (!dayFeast) {
@@ -251,6 +299,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
         // Lễ trọng override -> hoàn toàn thay thế CN
         Object.assign(dayFeast, {
           sundayName,
+          weekNumber,
           label,
           prority,
         });
@@ -258,22 +307,46 @@ function buildLiturgicalYearForEasterYear(easterYear) {
       }
 
       case prorityFeasts.solemnity: {
-        // Lễ trọng thường -> giữ tên CN + thêm tên lễ
-        Object.assign(dayFeast, {
-          sundayName: `${dayFeast.sundayName}\n${label}`,
-          label,
-          prority,
-        });
+        if (
+          existingPriority >= prorityFeasts.solemnity ||
+          existingPriority === prorityFeasts.feastOverride
+        ) {
+          return;
+        }
+
+        if (existingPriority === prorityFeasts.sunday) {
+          Object.assign(dayFeast, {
+            label,
+            prority,
+          });
+        } else {
+          Object.assign(dayFeast, {
+            sundayName,
+            weekNumber,
+            label,
+            prority,
+          });
+        }
         return;
       }
 
       case prorityFeasts.feastOverride: {
-        // Lễ kính override -> giữ CN + thêm tên lễ
-        Object.assign(dayFeast, {
-          sundayName: `${dayFeast.sundayName}\n${label}`,
-          label,
-          prority,
-        });
+        if (existingPriority > prorityFeasts.feastOverride) return;
+
+        if (existingPriority === prorityFeasts.sunday) {
+          Object.assign(dayFeast, {
+            sundayName: `${dayFeast.sundayName}\n${label}`,
+            label,
+            prority,
+          });
+        } else {
+          Object.assign(dayFeast, {
+            sundayName,
+            weekNumber,
+            label,
+            prority,
+          });
+        }
         return;
       }
 
@@ -282,6 +355,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
         if (existingPriority >= prorityFeasts.sunday) return;
         Object.assign(dayFeast, {
           sundayName,
+          weekNumber,
           label,
           prority,
         });
@@ -294,6 +368,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
         if (existingPriority >= prorityFeasts.memorialOverride) return;
         Object.assign(dayFeast, {
           sundayName,
+          weekNumber,
           label,
           prority,
         });
@@ -301,12 +376,11 @@ function buildLiturgicalYearForEasterYear(easterYear) {
       }
 
       case prorityFeasts.memorial: {
-        // Lễ nhớ thường -> chỉ khi không phải CN, lễ trọng, hay lễ kính
-        if (existingPriority >= prorityFeasts.sunday) return;
-        // Không ghi đè nếu đã có lễ nhớ override
-        if (existingPriority === prorityFeasts.memorialOverride) return;
+        // Lễ nhớ thường không ghi đè lễ kính, lễ trọng, hay lễ nhớ buộc.
+        if (existingPriority >= prorityFeasts.memorial) return;
         Object.assign(dayFeast, {
           sundayName,
+          weekNumber,
           label,
           prority,
         });
@@ -366,7 +440,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     "Thánh Gia Thất",
     null,
     holyFamily,
-    "Sau lễ Giáng Sinh",
+    "Thánh Gia Thất",
     prorityFeasts.solemnityOverride
   );
   pushItem(
@@ -731,14 +805,16 @@ function buildLiturgicalYearForEasterYear(easterYear) {
   pushItem(
     "Thánh Giuse\nBạn trăm năm Đức Maria",
     null,
-    { day: 19, month: 3 },
+    observedSolemnityDate(
+      { day: 19, month: 3, year: easterYear }
+    ),
     "Thánh Giuse\nBạn trăm năm Đức Maria",
     prorityFeasts.solemnity
   );
   pushItem(
     "Truyền Tin",
     null,
-    { day: 5, month: 4 },
+    observedSolemnityDate({ day: 25, month: 3, year: easterYear }),
     "Truyền Tin",
     prorityFeasts.solemnity
   );
@@ -1305,7 +1381,10 @@ function buildLiturgicalYearForEasterYear(easterYear) {
   pushItem(
     "Đức Mẹ Vô Nhiễm\nNguyên Tội",
     null,
-    { day: 8, month: 12, year: prevYear },
+    observedSolemnityDate(
+      { day: 8, month: 12, year: prevYear },
+      true
+    ),
     "Đức Mẹ Vô Nhiễm\nNguyên Tội",
     prorityFeasts.solemnity
   );
@@ -1357,13 +1436,6 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     { day: 27, month: 12, year: prevYear },
     "Thánh Gioan Tông Đồ",
     prorityFeasts.feast
-  );
-  pushItem(
-    "Thánh Gia Thất",
-    null,
-    holyFamily,
-    "Thánh Gia Thất",
-    prorityFeasts.solemnityOverride
   );
   pushItem(
     "Các Thánh Anh Hài",

@@ -130,6 +130,7 @@ function generateCalendars(year) {
       // Tìm lễ phụng vụ trong ngày
       let sundayOrFeast = document.createElement("div");
       let feastNotOveride = document.createElement("div");
+      let appendFeastLabel = true;
       let feastInfo = findByDay({ y: year, m: month + 1, d: day });
 
       if (feastInfo) {
@@ -147,9 +148,15 @@ function generateCalendars(year) {
             break;
 
           case prorityFeasts.solemnity:
-            feastNotOveride.classList.add("solemnity");
-            feastNotOveride.innerText = feastInfo.label;
             cell.classList.add("solemnity");
+            if (/^CN(?:\s|$)/.test(feastInfo.name.toString())) {
+              feastNotOveride.classList.add("solemnity");
+              feastNotOveride.innerText = feastInfo.label;
+            } else {
+              sundayOrFeast.classList.add("solemnity");
+              sundayOrFeast.innerText = feastInfo.label;
+              appendFeastLabel = false;
+            }
             break;
 
           case prorityFeasts.feastOverride:
@@ -210,7 +217,7 @@ function generateCalendars(year) {
         }
 
         // Chỉ append khi có label lễ
-        if (feastInfo.label) {
+        if (feastInfo.label && appendFeastLabel) {
           sundayOrFeast.appendChild(feastNotOveride);
         }
       } else {
