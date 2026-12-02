@@ -364,6 +364,7 @@ input[type="range"]:focus::-moz-range-thumb{
   outline-offset: 0.125rem;
 }
 
-.virtuesRes-12 {
+div .virtuesRes-12 {
     font-weight: 400;
+    font-size: 18px;
 }
