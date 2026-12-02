@@ -480,7 +480,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     "Giáng Sinh (Lễ Chúa Giáng Sinh)",
     null,
     christmasYMD,
-    "Mừng Chúa Giáng Sinh",
+    "Lễ Giáng Sinh",
     prorityFeasts.solemnityOverride
   );
   pushItem(
@@ -735,10 +735,10 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     prorityFeasts.solemnity
   );
   pushItem(
-    "Thánh Basiliô Cả\nvà thánh Grêgôriô Nazianzênô, Gm, tsht",
+    "Thánh Basiliô Cả\nvà thánh Grêgôriô Nazianzênô, gm, tsht",
     null,
     { day: 2, month: 1, year: easterYear },
-    "Thánh Basiliô Cả\nvà thánh Grêgôriô Nazianzênô, Gm, tsht",
+    "Thánh Basiliô Cả\nvà thánh Grêgôriô Nazianzênô, gm, tsht",
     prorityFeasts.memorial
   );
   pushItem(
@@ -1155,10 +1155,10 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     prorityFeasts.memorial
   );
   pushItem(
-    "Thánh Barthôlômêô Tông Đồ",
+    "Thánh Barthôlômêô\nTông Đồ",
     null,
     { day: 24, month: 8 },
-    "Thánh Barthôlômêô Tông Đồ",
+    "Thánh Barthôlômêô\nTông Đồ",
     prorityFeasts.feast
   );
   pushItem(
