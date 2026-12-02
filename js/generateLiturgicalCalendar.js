@@ -351,7 +351,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
       }
 
       case prorityFeasts.feast: {
-        // Lễ kính thường -> chỉ nếu không phải CN hay lễ trọng
+        // Lễ kính thường không thay thế các Chúa Nhật có ưu tiên cao hơn.
         if (existingPriority >= prorityFeasts.sunday) return;
         Object.assign(dayFeast, {
           sundayName,
@@ -712,10 +712,10 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     prorityFeasts.memorial
   );
   pushItem(
-    "Thánh Phalô Tông Đồ trở lại",
+    "Thánh Phaolô Tông Đồ trở lại",
     null,
     { day: 25, month: 1 },
-    "Thánh Phalô Tông Đồ trở lại",
+    "Thánh Phaolô Tông Đồ trở lại",
     prorityFeasts.feast
   );
   pushItem(
@@ -1313,7 +1313,7 @@ function buildLiturgicalYearForEasterYear(easterYear) {
     null,
     { day: 9, month: 11 },
     "Cung hiến thánh đường Latêranô",
-    prorityFeasts.feast
+    prorityFeasts.feastOverride
   );
   pushItem(
     "Thánh Lêô Cả",

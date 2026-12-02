@@ -135,9 +135,15 @@ function generateCalendars(year) {
 
       if (feastInfo) {
         // Luôn hiển thị tên Chúa nhật nếu có
-        if (feastInfo.sundayName) {
+        if (
+          feastInfo.name &&
+          /^CN(?:\s|$)/.test(feastInfo.name.toString())
+        ) {
           sundayOrFeast.classList.add("sundayOrFeast");
-          sundayOrFeast.innerText = feastInfo.sundayName;
+          if (feastInfo.name.toString().includes("Mùa Chay")) {
+            sundayOrFeast.classList.add("ash");
+          }
+          sundayOrFeast.innerText = feastInfo.name;
         }
 
         // Gán class và label lễ theo priority
@@ -161,6 +167,21 @@ function generateCalendars(year) {
 
           case prorityFeasts.feastOverride:
             if (
+              feastInfo.name === feastInfo.label &&
+              /^CN(?:\s|$)/.test(feastInfo.name.toString())
+            ) {
+              appendFeastLabel = false;
+            } else if (/^CN(?:\s|$)/.test(feastInfo.name.toString())) {
+              const feastName = feastInfo.name.toString();
+              const feastLabel = feastInfo.label.toString();
+              const feastSuffix = `\n${feastLabel}`;
+
+              sundayOrFeast.innerText = feastName.endsWith(feastSuffix)
+                ? feastName.slice(0, -feastSuffix.length)
+                : feastName;
+              feastNotOveride.classList.add("feast");
+              feastNotOveride.innerText = feastLabel;
+            } else if (
               !feastInfo.name.toString().includes("Mùa Chay") &&
               !feastInfo.name.toString().includes("Tro") &&
               !feastInfo.name.toString().includes("Tuần Thánh")
