@@ -81,3 +81,23 @@ test("keeps the Sunday name separate from its solemnity label", () => {
   assert.equal(maryMotherOfGod.sundayName, "CN II Mùa Giáng Sinh");
   assert.equal(maryMotherOfGod.label, "Đức Maria Mẹ Thiên Chúa");
 });
+
+test("loads feast priorities before the liturgical engine on the detail page", () => {
+  const html = fs.readFileSync(
+    path.join(projectRoot, "html", "liturgicalCalendar.html"),
+    "utf8"
+  );
+  const scripts = Array.from(
+    html.matchAll(/<script src="([^"]+)"><\/script>/g),
+    (match) => match[1]
+  );
+  const prioritiesIndex = scripts.indexOf("../js/const.js");
+  const calendarIndex = scripts.indexOf(
+    "../js/generateLiturgicalCalendar.js"
+  );
+  const rendererIndex = scripts.indexOf("../js/renderLiturgicalCalendar.js");
+
+  assert.ok(prioritiesIndex >= 0);
+  assert.ok(prioritiesIndex < calendarIndex);
+  assert.ok(calendarIndex < rendererIndex);
+});
