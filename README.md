@@ -1,353 +1,163 @@
 # MIC Congregation Calendar
 
-A browser-based annual calendar for the MIC (Marian Fathers of the Immaculate Conception) congregation. The application generates twelve monthly pages in landscape A4 format and combines:
+> **Language / Ngôn ngữ:** [English](#english) | [Tiếng Việt](#tiếng-việt)
 
-- Gregorian dates
-- Vietnamese lunar dates
-- Vietnamese and English weekday and month names
-- Catholic liturgical feasts and seasons
-- Special liturgical-day colors
-- Marian virtues in unused calendar cells
-- Lunar New Year information
-- Optional PDF export
+## English
 
-The project is written with plain HTML, CSS, and JavaScript, so it does not require Node.js or a build system.
+A browser-based annual calendar for the MIC (Marian Fathers of the Immaculate Conception) congregation. It combines Gregorian and Vietnamese lunar dates with Catholic liturgical observances and displays the twelve months in a print-friendly layout.
 
-## Features
-
-- Generates a complete twelve-month calendar in one browser window
-- Supports leap years
-- Calculates the lunar date for every Gregorian date
-- Calculates Easter using the Gregorian Meeus-Jones-Butcher algorithm
-- Builds the liturgical calendar from the Easter year
-- Includes:
-  - Advent
-  - Christmas
-  - Lent
-  - Holy Week
-  - Easter
-  - Ordinary Time
-  - Movable solemnities, feasts, and memorials
-- Displays solemnities, feasts, memorials, Sundays, and special observances with distinct colors
-- Uses an A4 landscape layout suitable for printing
-- Can export the generated calendar to PDF with browser print or JavaScript PDF libraries
-
-## Preview
-
-Open `index.html` in a browser, or use a local development server. The calendar is rendered automatically when the page loads.
-
-The main application is located at [index.html](./index.html).
-
-## Requirements
-
-- A modern desktop browser, such as Chrome, Edge, or Firefox
-- Internet access for:
-  - jsPDF
-  - html2canvas
-  - Google Fonts
-  - The MIC logo loaded from Wikimedia Commons
-- A PDF printer or PDF export option in the browser, if saving through `Ctrl+P`
-
-No npm packages or server-side dependencies are required.
-
-## Getting Started
-
-### Option 1: Open Directly
-
-1. Download or clone the repository.
-2. Open `index.html` in a browser.
-3. Wait for the monthly calendars to be generated.
-
-Opening the file directly may restrict some browser features or external resources. A local server is recommended.
-
-### Option 2: Use VS Code Live Server
-
-The repository includes a Live Server configuration in `.vscode/settings.json` on port `5501`.
-
-1. Open the repository in Visual Studio Code.
-2. Install the **Live Server** extension.
-3. Right-click `index.html`.
-4. Select **Open with Live Server**.
-5. Visit `http://localhost:5501/` if the browser does not open automatically.
-
-### Option 3: Use a Simple Local HTTP Server
-
-From the repository directory, start one of the following servers.
-
-With Python:
-
-```bash
-python -m http.server 5501
-```
-
-With Node.js and `npx`:
-
-```bash
-npx serve . -l 5501
-```
-
-Then open `http://localhost:5501/`.
-
-## Change the Calendar Year
-
-The output year is configured in [js/const.js](./js/const.js):
-
-```javascript
-const yearOfCalendar = 2027;
-```
-
-To generate a calendar for another year:
-
-1. Open `js/const.js`.
-2. Change `yearOfCalendar`.
-3. Save the file.
-4. Refresh the browser.
-
-The value must be a valid Gregorian year. The liturgical calculations support Easter years from 1583 through 4099.
-
-The year input in `index.html` is currently a control element, but `generateCalendars()` obtains the year from `yearOfCalendar` in `const.js`. Editing the number field alone does not change the rendered year.
-
-## Printing the Calendar
-
-The page is styled for A4 landscape printing.
-
-1. Open the generated calendar.
-2. Press `Ctrl+P`.
-3. Choose **Save as PDF**, or select a physical printer.
-4. Set paper size to **A4**.
-5. Set orientation to **Landscape**.
-6. Set margins to `0` or **Minimum**.
-7. Enable background graphics if your browser provides that option.
-8. Print or save.
-
-There is a blank cover page inserted during the browser print shortcut. The implementation first adds a `.fake-calendar` element and then restores the original calendar content after the print operation.
-
-In browser print settings, scale should normally be `100%`, `Default`, or `Fit to page`, depending on your browser.
-
-## PDF Export with JavaScript
-
-The project contains PDF export functions:
-
-- `downloadPDF()` in [js/generateCalendar.js](./js/generateCalendar.js)
-- `exportPDF()` in [js/exportCal.js](./js/exportCal.js)
-
-`downloadPDF()` captures each `.calendar` element with html2canvas and adds each result as a page in jsPDF.
-
-The PDF export buttons in `index.html` are currently commented out. To enable `downloadPDF()` after editing or adding a visible button:
-
-```html
-<button onclick="downloadPDF()">Download PDF</button>
-```
-
-An internet connection is required for external jsPDF and html2canvas scripts unless they are downloaded locally.
-
-## Project Structure
+### Project structure
 
 ```text
 .
-├── index.html                         # Main application page
-├── README.md
-├── base64fonts/                       # Embedded base64 font data
+├── index.html
 ├── css/
-│   ├── font.css                       # Custom font declarations
-│   ├── index.css                      # Calendar layout and print styles
-│   └── modal.css                      # Processing modal styles
+│   ├── font.css
+│   └── index.css
 ├── font/
-│   └── font-title/                    # TTF files for titles and numbers
+│   └── font-title/
 ├── html/
-│   ├── catholic-calendar.html         # Standalone Catholic calendar prototype
-│   └── liturgicalCalendar.html        # Liturgical calculator interface
+│   ├── catholic-calendar.html
+│   └── liturgicalCalendar.html
 ├── image/
-│   ├── logo.png
-│   └── Artboard 7.png
-└── js/
-    ├── const.js                       # Year, weekday, priority, and virtue data
-    ├── exportCal.js                   # Alternate PDF export functions
-    ├── functions.js                   # Month-name conversion helpers
-    ├── generateCalendar.js            # Main twelve-month calendar renderer
-    ├── generateLiturgicalCalendar.js  # Easter and liturgical-calendar calculations
-    ├── lunar.js                       # Vietnamese lunar calendar calculations
-    ├── modal.js                       # Modal open and close helpers
-    └── renderLiturgicalCalendar.js    # Rendering for the liturgical calculator
+├── js/
+│   ├── const.js
+│   ├── functions.js
+│   ├── generateCalendar.js
+│   ├── generateLiturgicalCalendar.js
+│   ├── lunar.js
+│   └── renderLiturgicalCalendar.js
+├── base64fonts/
+└── tests/
+    └── generateLiturgicalCalendar.test.js
 ```
 
-## How the Calendar Is Generated
+### Main functions
 
-1. `index.html` loads CSS, external PDF libraries, fonts, and JavaScript files.
-2. The inline `generateCalendars()` call starts the renderer.
-3. [js/generateLiturgicalCalendar.js](./js/generateLiturgicalCalendar.js) calculates Easter and movable feasts.
-4. [js/generateCalendar.js](./js/generateCalendar.js) creates twelve `.calendar` elements.
-5. [js/lunar.js](./js/lunar.js) converts each Gregorian date to the Vietnamese lunar date.
-6. Liturgical data is matched to each day.
-7. [css/index.css](./css/index.css) applies layout, print, weekend, feast, and solemnity styles.
+- **`index.html`** is the main calendar page. It accepts a year and displays the twelve monthly calendars.
+- **`js/generateCalendar.js`** renders each month, calendar dates, liturgical labels, and special calendar styling.
+- **`js/generateLiturgicalCalendar.js`** calculates Easter and generates the liturgical year, including movable seasons and celebrations.
+- **`js/lunar.js`** converts Gregorian dates to Vietnamese lunar dates.
+- **`js/const.js`** contains shared weekday, liturgical-priority, and Marian-virtue data.
+- **`js/functions.js`** contains shared date and month-name helpers.
+- **`html/liturgicalCalendar.html`** and **`js/renderLiturgicalCalendar.js`** provide a separate liturgical-calendar lookup page.
+- **`html/catholic-calendar.html`** is a standalone prototype, separate from the main calendar.
+- **`css/`**, **`font/`**, **`base64fonts/`**, and **`image/`** contain presentation styles and visual assets.
 
-## Lunar Calendar
+### General rules
 
-The lunar conversion is implemented in [js/lunar.js](./js/lunar.js). It uses a GMT+7 timezone and converts each Gregorian date with:
+- The main calendar is built from plain HTML, CSS, and JavaScript; `index.html` is its entry point.
+- Supported calendar years are **1583–4098**.
+- Lunar dates use Vietnam's **GMT+7** timezone. Lunar New Year's Day is labeled **Tết Nguyên Đán**, and leap lunar months are marked **Nhuận**.
+- Liturgical dates are generated from the Easter year. Movable seasons and celebrations follow the calculated Easter date.
+- Liturgical priority is applied when celebrations coincide:
 
-```javascript
-convertSolar2Lunar(day, month, year, 7);
-```
+  | Priority | Value | General meaning |
+  |---|---:|---|
+  | `solemnityOverride` | 4 | Solemnity replaces the Sunday observance |
+  | `solemnity` | 3 | Solemnity |
+  | `feastOverride` | 2 | Feast with precedence over a Sunday where configured |
+  | `sunday` | 0 | Sunday observance |
+  | `feast` | -1 | Feast; does not replace a Sunday |
+  | `memorialOverride` | -2 | Memorial with precedence over an ordinary memorial |
+  | `memorial` | -3 | Memorial |
 
-The resulting array contains:
+- Sunday observance and feast labels can be shown together when the assigned priority permits it. Ordinary feasts do not displace Sundays.
+- Lent Sundays retain their purple styling.
+
+#### Liturgical color key
+
+| Observance | Color |
+|---|---|
+| Sundays and solemnities | <span style="display:inline-block;width:16px;height:16px;background-color:#BE1E2D;border:1px solid #666;vertical-align:middle;">&nbsp;</span> `#BE1E2D` |
+| Feasts, including `feastOverride` labels | <span style="display:inline-block;width:16px;height:16px;background-color:#0054A6;border:1px solid #666;vertical-align:middle;">&nbsp;</span> `#0054A6` |
+| Memorials | <span style="display:inline-block;width:16px;height:16px;background-color:#000000;border:1px solid #666;vertical-align:middle;">&nbsp;</span> `#000000` |
+| Lent Sundays | <span style="display:inline-block;width:16px;height:16px;background-color:#7F3F98;border:1px solid #666;vertical-align:middle;">&nbsp;</span> `#7F3F98` |
+
+### Liturgical exceptions
+
+- If the Immaculate Conception (December 8) falls on an Advent Sunday, it is observed on the preceding Saturday.
+- Saint Joseph and the Annunciation are transferred to the following Monday when impeded by a protected Sunday. If either falls from Palm Sunday through the Easter octave, it is observed on the Monday after the octave.
+- The Annunciation is fixed on March 25; its observance may be transferred when impeded.
+- The Dedication of the Lateran Basilica is assigned `feastOverride`, so it can be displayed with an Ordinary Time Sunday. The Conversion of Saint Paul is a regular `feast` and does not replace the Sunday observance.
+- Transfers and precedence should be applied only by the explicit rules above and the assigned liturgical priority.
+
+## Tiếng Việt
+
+Ứng dụng lịch năm chạy trên trình duyệt dành cho Dòng Linh Mục Đức Mẹ Vô Nhiễm (MIC — Marian Fathers of the Immaculate Conception). Lịch kết hợp ngày Dương lịch, ngày Âm lịch Việt Nam và các cử hành Phụng vụ Công giáo, trình bày đủ 12 tháng theo bố cục thuận tiện để in.
+
+### Cấu trúc dự án
 
 ```text
-[lunarDay, lunarMonth, lunarYear, leapMonthFlag]
+.
+├── index.html
+├── css/
+│   ├── font.css
+│   └── index.css
+├── font/
+│   └── font-title/
+├── html/
+│   ├── catholic-calendar.html
+│   └── liturgicalCalendar.html
+├── image/
+├── js/
+│   ├── const.js
+│   ├── functions.js
+│   ├── generateCalendar.js
+│   ├── generateLiturgicalCalendar.js
+│   ├── lunar.js
+│   └── renderLiturgicalCalendar.js
+├── base64fonts/
+└── tests/
+    └── generateLiturgicalCalendar.test.js
 ```
 
-- When the lunar day is `1`, the date is displayed as `day/month`.
-- Leap lunar months are marked with `Nhuận`.
-- Lunar New Year's Day is labeled `Tết Nguyên Đán`.
+### Chức năng chính
 
-## Liturgical Calendar
+- **`index.html`** là trang lịch chính; nhận năm cần xem và hiển thị lịch 12 tháng.
+- **`js/generateCalendar.js`** dựng từng tháng, ngày lịch, nhãn Phụng vụ và kiểu hiển thị đặc biệt.
+- **`js/generateLiturgicalCalendar.js`** tính ngày Phục Sinh và tạo lịch Phụng vụ, gồm các mùa và lễ di động.
+- **`js/lunar.js`** chuyển đổi ngày Dương lịch sang ngày Âm lịch Việt Nam.
+- **`js/const.js`** lưu dữ liệu thứ, cấp ưu tiên Phụng vụ và nhân đức Đức Mẹ dùng chung.
+- **`js/functions.js`** cung cấp các hàm hỗ trợ ngày tháng và tên tháng.
+- **`html/liturgicalCalendar.html`** cùng **`js/renderLiturgicalCalendar.js`** tạo trang tra cứu lịch Phụng vụ riêng.
+- **`html/catholic-calendar.html`** là bản thử nghiệm độc lập, không phải trang chính.
+- **`css/`**, **`font/`**, **`base64fonts/`** và **`image/`** chứa kiểu hiển thị và tài nguyên hình ảnh, phông chữ.
 
-The liturgical engine is implemented in [js/generateLiturgicalCalendar.js](./js/generateLiturgicalCalendar.js).
+### Quy tắc chung
 
-Its main entry function is:
+- Lịch chính được xây dựng bằng HTML, CSS và JavaScript thuần; trang bắt đầu là `index.html`.
+- Năm lịch được hỗ trợ từ **1583 đến 4098**.
+- Ngày Âm lịch dùng múi giờ Việt Nam **GMT+7**. Mùng 1 tháng Giêng Âm lịch mang nhãn **Tết Nguyên Đán**; tháng nhuận được ghi **Nhuận**.
+- Lịch Phụng vụ được tạo theo năm Phục Sinh; các mùa và lễ di động được tính theo ngày Phục Sinh.
+- Khi các cử hành trùng nhau, áp dụng cấp ưu tiên Phụng vụ:
 
-```javascript
-buildLiturgicalYearForEasterYear(year);
-```
+  | Cấp ưu tiên | Giá trị | Ý nghĩa chung |
+  |---|---:|---|
+  | `solemnityOverride` | 4 | Lễ trọng thay thế cử hành Chúa nhật |
+  | `solemnity` | 3 | Lễ trọng |
+  | `feastOverride` | 2 | Lễ kính có ưu tiên hơn Chúa nhật trong trường hợp được quy định |
+  | `sunday` | 0 | Cử hành Chúa nhật |
+  | `feast` | -1 | Lễ kính; không thay thế Chúa nhật |
+  | `memorialOverride` | -2 | Lễ nhớ có ưu tiên hơn lễ nhớ thường |
+  | `memorial` | -3 | Lễ nhớ |
 
-To extend or modify feast data, start with the item construction in `buildLiturgicalYearForEasterYear()` and the movable feast calculation in `computeMovableFeasts()`.
+- Tên Chúa nhật và nhãn lễ có thể cùng hiển thị khi cấp ưu tiên cho phép. Lễ kính thông thường không thay thế Chúa nhật.
+- Các Chúa nhật Mùa Chay giữ màu tím.
 
-Liturgical priority values are declared in [js/const.js](./js/const.js):
+#### Chú giải màu Phụng vụ
 
-| Priority | Meaning |
+| Cử hành | Màu |
 |---|---|
-| `solemnityOverride` | Solemnity that replaces a Sunday observance |
-| `solemnity` | Solemnity |
-| `feastOverride` | Feast that replaces a Sunday observance |
-| `feast` | Feast |
-| `memorialOverride` | Memorial that replaces an existing observance |
-| `memorial` | Memorial |
-| `sunday` | Sunday or ordinary liturgical observance |
+| Chúa nhật và lễ trọng | <span style="display:inline-block;width:16px;height:16px;background-color:#BE1E2D;border:1px solid #666;vertical-align:middle;">&nbsp;</span> `#BE1E2D` |
+| Lễ kính, gồm cả nhãn `feastOverride` | <span style="display:inline-block;width:16px;height:16px;background-color:#0054A6;border:1px solid #666;vertical-align:middle;">&nbsp;</span> `#0054A6` |
+| Lễ nhớ | <span style="display:inline-block;width:16px;height:16px;background-color:#000000;border:1px solid #666;vertical-align:middle;">&nbsp;</span> `#000000` |
+| Chúa nhật Mùa Chay | <span style="display:inline-block;width:16px;height:16px;background-color:#7F3F98;border:1px solid #666;vertical-align:middle;">&nbsp;</span> `#7F3F98` |
 
-Because priorities determine both text and CSS classes, verify the generated month view after changing feast logic.
+### Các ngoại lệ Phụng vụ
 
-## Customization
-
-### Fonts
-
-The primary custom fonts are loaded from [css/font.css](./css/font.css):
-
-- `TitleFont`
-- `fontNumber`
-
-The font files are stored in `font/font-title/`.
-
-The page also loads the following Google Fonts:
-
-- `WDXL Lubrifont TC`
-- `Crimson Text`
-
-To replace a font, update both the `@font-face` declaration and the matching CSS selector.
-
-### Colors and Cell Styles
-
-Most calendar colors are defined in [css/index.css](./css/index.css). Common selectors include:
-
-- `.sunday`
-- `.saturday`
-- `.sundayOrFeast`
-- `.solemnity`
-- `.feast`
-- `.memorial`
-- `.espicialSunday`
-- `.verySolemnity`
-- `.ash`
-
-For example, to change the Sunday/feast text color:
-
-```css
-.sundayOrFeast,
-.solemnity {
-  color: #be1e2d;
-}
-```
-
-### Page Size
-
-The printed calendar uses the A4 landscape aspect ratio from [css/index.css](./css/index.css).
-
-```css
-.calendar {
-  width: 100%;
-  max-width: 300mm;
-  max-height: 210mm;
-  aspect-ratio: 297 / 210;
-}
-```
-
-When changing page dimensions, also update the PDF orientation and print settings.
-
-### Logo
-
-The current renderer creates a Wikimedia image URL dynamically in [js/generateCalendar.js](./js/generateCalendar.js):
-
-```javascript
-logo.src =
-  "https://upload.wikimedia.org/wikipedia/commons/b/b4/MIC_COA_2009.png";
-```
-
-To use the local project logo, replace that URL with:
-
-```javascript
-logo.src = "./image/logo.png";
-```
-
-Using a local or bundled logo avoids network dependency and can improve PDF export reliability.
-
-## Development Notes
-
-- Use a local HTTP server rather than repeatedly opening `file://`.
-- Keep JavaScript load order intact. Liturgical and lunar functions must be loaded before `generateCalendars()`.
-- Use browser developer tools (`F12`) to inspect JavaScript errors.
-- Test one target year, then print or export it before changing layout-wide styles.
-- PDFs created from HTML and CSS can vary slightly between browsers.
-- External fonts and images can cause CORS or loading delays.
-
-## Troubleshooting
-
-### The Calendar Does Not Appear
-
-- Confirm that `index.html` can access the repository files.
-- Open the browser console and check for JavaScript errors.
-- Make sure `js/lunar.js`, `js/const.js`, `js/functions.js`, and `js/generateLiturgicalCalendar.js` load successfully.
-- Serve the repository through HTTP instead of opening it directly.
-
-### The Wrong Year Is Displayed
-
-Update `yearOfCalendar` in [js/const.js](./js/const.js), then refresh the page.
-
-### Lunar Dates Are Missing or Incorrect
-
-- Confirm that the timezone argument is `7` in `convertSolar2Lunar()`.
-- Verify the Gregorian day, month, and year passed to the lunar function.
-- Do not change lunar conversion output without checking lunar month and leap-month behavior.
-
-### PDF Export Is Unavailable
-
-The UI buttons may be commented out in `index.html`. Either enable `downloadPDF()` or use `Ctrl+P` and save as PDF.
-
-If calling `downloadPDF()` from the console or a button produces a network error:
-
-- Check internet access.
-- Confirm that jsPDF and html2canvas are loaded.
-- Serve the page locally.
-- Verify that external logo images allow cross-origin canvas rendering.
-
-### Printed Output Is Too Small or Too Large
-
-- Set print orientation to landscape.
-- Set paper size to A4.
-- Set scaling to `100%` or `Fit`.
-- Remove extra browser print headers and footers.
-- Set print margins to minimum or zero.
-
-### Font Does Not Display Correctly
-
-- Confirm that files in `font/font-title/` exist.
-- Confirm paths in [css/font.css](./css/font.css).
-- Reload with browser cache disabled.
-- Check for a missing font weight when using `fontNumber`.
+- Nếu lễ Đức Mẹ Vô Nhiễm Nguyên Tội (ngày 8/12) trùng Chúa nhật Mùa Vọng, lễ được cử hành vào thứ Bảy trước đó.
+- Lễ Thánh Giuse và lễ Truyền Tin được chuyển sang thứ Hai kế tiếp nếu bị cản trở bởi Chúa nhật được bảo vệ. Nếu một trong hai lễ rơi từ Chúa nhật Lễ Lá đến hết Bát Nhật Phục Sinh, lễ được cử hành vào thứ Hai sau Bát Nhật.
+- Lễ Truyền Tin được ấn định vào ngày 25/3; ngày cử hành có thể được chuyển khi bị cản trở.
+- Lễ Cung hiến Thánh đường Latêranô được xếp cấp `feastOverride`, nên có thể hiển thị cùng Chúa nhật Mùa Thường Niên. Lễ Thánh Phaolô trở lại là `feast` thông thường, không thay thế cử hành Chúa nhật.
+- Chỉ áp dụng việc chuyển lễ và ưu tiên theo các quy tắc nêu trên cùng cấp Phụng vụ đã gán cho từng lễ.
